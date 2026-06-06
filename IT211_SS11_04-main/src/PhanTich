@@ -1,0 +1,78 @@
+# Phần 1: Phân tích logic
+## Tại sao Line Coverage cao vẫn có thể tồn tại nhiều bug logic
+
+Line Coverage là chỉ số dùng để đo số dòng mã đã được thực thi trong quá trình chạy test. Tuy nhiên, việc một dòng mã được chạy không đồng nghĩa với việc tất cả các tình huống nghiệp vụ liên quan đã được kiểm tra đầy đủ. Một dự án có thể đạt 90% Line Coverage nhưng vẫn tồn tại lỗi nếu các bài test chỉ tập trung vào các trường hợp phổ biến mà bỏ qua các trường hợp đặc biệt hoặc giá trị biên.
+
+Ví dụ, một bài test có thể đi qua một câu lệnh điều kiện nhưng chỉ kiểm tra trường hợp điều kiện đúng, trong khi trường hợp sai chưa từng được chạy. Điều này tạo cảm giác bộ test đã rất đầy đủ nhưng thực tế vẫn còn những nhánh logic chưa được kiểm tra.
+
+## Phân biệt Line Coverage và Branch Coverage
+
+Line Coverage tập trung vào việc đo số lượng dòng mã đã được thực thi trong quá trình kiểm thử. Chỉ số này giúp xác định phần nào của chương trình đã được chạy, nhưng không phản ánh được các hướng xử lý khác nhau trong logic của chương trình.
+
+Trong khi đó, Branch Coverage tập trung vào việc kiểm tra tất cả các nhánh xử lý có thể xảy ra trong chương trình. Với các cấu trúc như `if/else`, `switch` hoặc `try/catch`, Branch Coverage yêu cầu kiểm tra cả trường hợp điều kiện đúng và sai để đảm bảo không bỏ sót các tình huống xử lý.
+
+## Tại sao Branch Coverage quan trọng hơn
+
+Trong thực tế, phần lớn lỗi nghiệp vụ thường xuất hiện tại các nhánh điều kiện thay vì ở các dòng lệnh thông thường. Nếu chỉ dựa vào Line Coverage thì chương trình có thể đạt tỷ lệ rất cao nhưng vẫn bỏ qua nhiều tình huống xử lý khác nhau.
+
+Branch Coverage giúp đảm bảo rằng tất cả các hướng xử lý đều được kiểm tra. Điều này giúp phát hiện sớm lỗi logic, đặc biệt là các trường hợp biên hoặc các tình huống ít xảy ra nhưng vẫn có khả năng xuất hiện trong quá trình sử dụng thực tế.
+
+## Ví dụ 1
+
+Mã nguồn:
+
+```java
+if(age >= 18){
+    return "Adult";
+}else{
+    return "Minor";
+}
+```
+
+Giả sử bài test hiện tại chỉ kiểm tra:
+
+```java
+checkAge(20);
+```
+
+Trong trường hợp này, chương trình có thể đạt Line Coverage rất cao vì toàn bộ các dòng lệnh đã được thực thi. Tuy nhiên, Branch Coverage lại thấp vì nhánh `age < 18` chưa được kiểm tra.
+
+Nếu lập trình viên vô tình viết sai điều kiện thành:
+
+```java
+if(age > 18)
+```
+
+thì trường hợp `age = 18` sẽ cho kết quả sai nhưng bộ test hiện tại vẫn không phát hiện được.
+
+## Ví dụ 2
+
+Mã nguồn:
+
+```java
+if(total >=1000){
+    return total*0.9;
+}
+return total;
+```
+
+Giả sử bài test hiện tại chỉ kiểm tra:
+
+```java
+calculateDiscount(2000);
+```
+
+Trong trường hợp này, Line Coverage vẫn có thể đạt mức cao do các dòng mã đều đã được chạy. Tuy nhiên, nhánh xử lý khi `total < 1000` vẫn chưa được kiểm tra.
+
+Nếu điều kiện được viết sai thành:
+
+```java
+if(total >1000)
+```
+
+thì giá trị biên `total = 1000` sẽ xử lý không đúng với yêu cầu nghiệp vụ nhưng lỗi vẫn có thể lọt qua bộ test.
+
+## Kết luận
+
+Line Coverage là một chỉ số hữu ích để đánh giá mức độ thực thi của mã nguồn, nhưng nó chưa đủ để phản ánh chất lượng thực sự của bộ kiểm thử.
+Branch Coverage giúp kiểm tra đầy đủ hơn các nhánh xử lý của chương trình và có khả năng phát hiện lỗi logic tốt hơn. Vì vậy trong quá trình kiểm thử thực tế cần kết hợp nhiều loại độ phủ thay vì chỉ tập trung vào Line Coverage.
